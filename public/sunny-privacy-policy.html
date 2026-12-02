@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sunny Privacy Notice</title>
+<style>body{margin:0;background:#faf8f5;color:#292532;font:17px/1.7 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:48px 24px 72px}h1{font-size:36px;line-height:1.2}h2{font-size:22px;margin-top:32px}a{color:#68419b}.draft{padding:12px 16px;border:1px solid #cab9dd;border-radius:8px}footer{margin-top:40px;color:#696171}</style>
+<main>
+<h1>Sunny Privacy Notice</h1>
+<p>Last updated on 2 December 2026</p>
+<p>Sunny is a Discord community and game bot operated by its owner for SYLUX. This notice explains the data used to provide Sunny’s features and how players can request deletion.</p>
+<h2>Data used by Sunny</h2>
+<p>Sunny uses Discord account, server, channel, and message identifiers to associate interactions with players and their communities. It uses display information, including names and avatars, when displaying profiles and game panels. It stores game progress such as player profiles, Units balances, inventories, equipment, pets, experience, feature settings, and activity counters needed by the features a player uses.</p>
+<p>Sunny reads server messages to recognize text commands and their arguments. Where enabled, the AI assistant processes prompts and follow-up messages. Automatic conversation handling may also process messages in configured channels. Sunny uses a member’s current Discord presence to draw the status indicator on a requested rank card.</p>
+<h2>Why the data is used</h2>
+<p>Data supports commands, gameplay, saved progress, profiles, interaction handling, usage limits, and support. Some game features display player information to other members in Discord.</p>
+<h2>Storage and retention</h2>
+<p>Player profiles, Units balances, and inventories remain stored until the player requests deletion, including when the player becomes inactive. This lets returning players resume their progress. Sunny stores this data in its hosted MariaDB database.</p>
+<p>The AI implementation keeps a limited amount of recent prompt and response context in process memory. Context is eligible for follow-up use for five minutes. Expired context is not necessarily removed immediately and may remain until replaced, evicted by the cache limit, or cleared when the process stops. AI usage counters and related request identifiers are also stored to enforce usage limits.</p>
+<h2>AI providers and other services</h2>
+<p>Sunny’s configured AI gateway is NaraRouter. AI requests can include a prompt, relevant bot guidance or game context, and limited recent conversation context. NaraRouter forwards requests to the underlying model provider or publisher account. Their processing may occur outside Indonesia.</p>
+<p>NaraRouter states that it does not retain prompt or response content by default and does not use that content to train its own models. Its underlying providers have their own retention and data-use terms. Sunny’s code does not implement model training. The underlying provider’s account settings and retention have not been independently verified.</p>
+<p>Read the <a href="https://router.bynara.id/privacy">NaraRouter privacy policy</a>.</p>
+<p>When Sunny’s web-search feature is used, the search text is sent to Wikipedia. Discord and the hosting infrastructure also process data as needed to operate the service.</p>
+<h2>Choices and deletion requests</h2>
+<p>Players can request deletion of their Sunny data by sending Sunny’s owner a direct message on Discord. Contact the owner through the <a href="https://discord.gg/sylux">SYLUX community</a> and identify the Discord account whose data should be deleted. Send the request from that account where possible.</p>
+<p>The reviewed implementation has no dedicated per-user switch to opt out of Presence processing or general message processing. Avoiding AI interactions reduces messages sent for AI responses, while automatic handling depends on the channel configuration. Data held by external providers is subject to their own deletion procedures and policies.</p>
+<h2>Security status</h2>
+<p>The database inspection found the MariaDB default table-encryption and log-encryption settings disabled. Encryption of the underlying hosting disks has not been verified. This notice does not establish that stored data is encrypted.</p>
+<h2>Changes and contact</h2>
+<p>This notice will be updated when Sunny’s processing changes. For questions about Sunny’s data use or deletion, send its owner a direct message on Discord through the <a href="https://discord.gg/sylux">SYLUX community</a>.</p>
+<footer>Sunny · SYLUX</footer>
+</main>
+</html>

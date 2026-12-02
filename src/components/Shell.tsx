@@ -114,6 +114,7 @@ export function Footer({ lang }: { lang: Language }) {
           <h2>{id ? "Halaman" : "Pages"}</h2>
           {["home", "stats", "team", "portfolio"].map((anchor, index) => <a key={anchor} href={`/#${anchor}`}>{t.nav[index]}</a>)}
           <a href="/information">{t.information}</a>
+          <a href="/sunny-privacy-policy.html">{id ? "Privasi Sunny" : "Sunny Privacy"}</a>
         </nav>
         <nav className="footer-column" aria-label={id ? "Tautan komunitas" : "Community links"}>
           <h2>{id ? "Tautan" : "Links"}</h2>
