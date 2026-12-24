@@ -5,7 +5,8 @@ import { Music2 } from "lucide-react";
 import type { OverlayRequest } from "@/lib/requests";
 import { publicSenderName } from "@/lib/requests";
 import { createPopup } from "@/lib/popup";
-import { OVERLAY_POLL_MS, parseOverlayPayload } from "@/lib/overlay";
+import { createDialogue } from "@/lib/santa-dialogue";
+import { POPUP_DURATION_MS, OVERLAY_POLL_MS, parseOverlayPayload } from "@/lib/overlay";
 import { overlayErrorMessage } from "@/lib/overlay-errors";
 
 const example: OverlayRequest = {
@@ -20,6 +21,8 @@ export default function OverlayPage() {
   const [item, setItem] = useState<OverlayRequest | null>(null);
   const [visible, setVisible] = useState(false);
   const [warning, setWarning] = useState("");
+  const [lines,setLines]=useState<string[]>([]);
+  const [cue,setCue]=useState(0);
   const soundRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
@@ -38,15 +41,17 @@ export default function OverlayPage() {
         console.warn("Luxmas: Sylux Christmas Festival: notification audio blocked by browser autoplay policy.");
       });
     };
-    const popup = createPopup(setItem, setVisible, undefined, undefined, playNotification);
+    const draw=createDialogue();
+    const popup = createPopup(request=>{
+      setItem(request);
+      setCue(0);
+      setLines(draw());
+    }, setVisible, undefined, undefined, playNotification);
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     if (preview === "1" || preview === "anonymous") {
-      // Keep visual previews on screen for design review.
-      setItem({ ...example, is_anonymous: preview === "anonymous" });
-      setVisible(true);
-      playNotification();
+      popup.display({ ...example, is_anonymous: preview === "anonymous" });
       return () => { alive = false; popup.clear(); soundRef.current?.pause(); };
     }
     if (!key) {
@@ -78,6 +83,13 @@ export default function OverlayPage() {
     return () => { alive = false; clearTimeout(timer); controller.abort(); popup.clear(); };
   }, []);
 
+  useEffect(()=>{
+    if(!visible || !lines.length)return;
+    const timers=lines.slice(1).map((_,i)=>setTimeout(()=>setCue(i+1),
+      (i+1)*POPUP_DURATION_MS/lines.length));
+    return ()=>timers.forEach(t=>clearTimeout(t));
+  },[visible,lines]);
+
   const length = item?.message.length ?? 0;
   const sizeClass = length > 380 ? "message-extra-long" : length > 180 ? "message-long" : "";
 
@@ -85,7 +97,10 @@ export default function OverlayPage() {
     <main className="overlay-stage">
       <audio ref={soundRef} src="/sounds/tuturu-notification.ogg" preload="auto" aria-hidden="true" />
       <div key={item?.updated_at} className={"overlay-card " + (visible ? "overlay-visible" : "")} aria-live="polite">
-        <img className="postman" src="/father.svg" alt="Santa"/>
+        <div className="postman">
+          <div className="santa-line" key={cue} role="status">{lines[cue]}</div>
+          <img src="/father.svg" alt="Santa"/>
+        </div>
         <section className="overlay-window overlay-note" aria-label="Luxmas: Sylux Christmas Festival dedication popup">
           <div className="overlay-window-header overlay-pink">
             <div className="overlay-window-title"><span className="overlay-capsule"/><span className="overlay-small-dot"/> <img width="100" src="/luxmas.svg" alt="Luxmas"/></div>

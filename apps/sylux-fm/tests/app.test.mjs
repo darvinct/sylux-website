@@ -93,8 +93,8 @@ function fixture(onVisible = () => {}) {
   return { popup, shown, visibility, timers, advance };
 }
 
-test('OBS displays once, fades after 50 seconds, and ignores repeated polling', () => {
-  assert.equal(POPUP_DURATION_MS, 50_000);
+test('OBS displays once, fades after 40 seconds, and ignores repeated polling', () => {
+  assert.equal(POPUP_DURATION_MS, 40_000);
   const f = fixture();
   f.popup.display(item); f.advance(90);
   assert.equal(f.visibility.at(-1), true);
@@ -155,4 +155,17 @@ test('anonymous display never discloses the real sender name', () => {
   assert.equal(publicSenderName({ display_name: 'Discord Display', username: 'discord.handle', is_anonymous: false }), 'Discord Display');
   assert.deepEqual(parseOverlayPayload({ active: { ...item, is_anonymous: true, display_name: 'Anonymous' } }),
     { ...item, is_anonymous: true, display_name: 'Anonymous' });
+});
+
+import { createDialogue } from "../src/lib/santa-dialogue.ts";
+test("Santa gives both hosts five fresh cues without repeating on deck changes",()=>{
+  const draw=createDialogue();
+  let previous=[];
+  for(let i=0;i<100;i++){
+    const lines=draw();
+    assert.equal(new Set(lines).size,5);
+    assert.ok(lines[0].includes("Khae") && lines[0].includes("Olip"));
+    assert.ok(lines.every((line,j)=>line!==previous[j]));
+    previous=lines;
+  }
 });

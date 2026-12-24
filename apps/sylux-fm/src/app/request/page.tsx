@@ -1,15 +1,16 @@
 "use client";
 
+import Santa from "../Santa";
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
-import { Mail, Music2, ArrowRight, Send, ChevronLeft } from "lucide-react";
+import { Music2, ArrowRight, Send, ChevronLeft } from "lucide-react";
 
 const blank = { song_title:"", artist:"", dedication_to:"", message:"", display_name:"", is_anonymous:false };
 const fields = {
   song_title: ["Lagu apa yang mau kamu dengar?", "Judul lagu", 120],
   artist: ["Siapa yang nyanyi?", "Penyanyi atau band", 120],
   dedication_to: ["Surat ini buat siapa?", "Nama penerima (boleh kosong)", 64],
-  message: ["Apa yang mau Santa bacakan?", "Tulis pesanmu di sini…", 500],
+  message: ["Pesan apa yang mau Khae dan Olip bacakan?", "Tulis pesanmu di sini…", 500],
   display_name: ["Nama siapa yang Santa tulis di amplop?", "Nama panggilanmu", 64]
 } as const;
 type Step = keyof typeof fields | "welcome" | "identity" | "review" | "delivery" | "done";
@@ -17,18 +18,17 @@ type Step = keyof typeof fields | "welcome" | "identity" | "review" | "delivery"
 export default function RequestPage(){
   const [intro,setIntro]=useState(true);
   const [step,setStep]=useState<Step>("welcome");
-  const [song,setSong]=useState(true);
   const [draft,setDraft]=useState(blank);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const lock=useRef(false);
   const field=step in fields ? step as keyof typeof fields : null;
   const prompts={
-    welcome:"Ho ho ho! Mau request lagu atau titip pesan malam ini?",
+    welcome:"Ho ho ho! Mau kirim lagu buat siapa malam ini?",
     identity:"Mau Santa sebut namamu saat dibacakan?",
     review:"Coba cek dulu, sudah pas semua?",
     delivery:"Sebentar, Santa antar suratmu ke studio dulu!",
-    done:"Sudah terkirim! Suratmu masuk antrean operator. Tinggal tunggu giliran, ya!"
+    done:"Sudah terkirim! Sekarang tinggal tunggu giliran Khae dan Olip bacain pesanmu, ya!"
   };
   const prompt=field ? fields[field][0] : prompts[step as keyof typeof prompts];
   const [shown,setShown]=useState(0);
@@ -51,7 +51,7 @@ export default function RequestPage(){
   function go(to:Step){
     setError("");setShown(0);setStep(to);
   }
-  const previous:Record<Step,Step>={welcome:"welcome",song_title:"welcome",artist:"song_title",dedication_to:song?"artist":"welcome",message:"dedication_to",identity:"message",display_name:"identity",review:draft.is_anonymous?"identity":"display_name",delivery:"review",done:"welcome"};
+  const previous:Record<Step,Step>={welcome:"welcome",song_title:"welcome",artist:"song_title",dedication_to:"artist",message:"dedication_to",identity:"message",display_name:"identity",review:draft.is_anonymous?"identity":"display_name",delivery:"review",done:"welcome"};
   const next:Record<keyof typeof fields,Step>={song_title:"artist",artist:"dedication_to",dedication_to:"message",message:"identity",display_name:"review"};
   async function send(){
     if(lock.current)return;
@@ -60,8 +60,7 @@ export default function RequestPage(){
     const timeout=setTimeout(()=>controller.abort(),20000);
     try{
       const response=await fetch("/api/guest-request",{method:"POST",headers:{"Content-Type":"application/json"},signal:controller.signal,
-        body:JSON.stringify({...draft, display_name:draft.is_anonymous?"":draft.display_name,
-          ...(!song?{song_title:"Surat Natal",artist:"Tanpa lagu"}:{})})});
+        body:JSON.stringify({...draft, display_name:draft.is_anonymous?"":draft.display_name})});
       if(response.status===429){setError("Tunggu satu menit setelah kiriman terakhir, ya.");return;}
       if(!response.ok || (await response.json()).success!==true){setError("Belum terkirim. Cek isianmu atau coba lagi sebentar.");return;}
       go("delivery");
@@ -79,7 +78,7 @@ export default function RequestPage(){
       <h1 className="sr">Luxmas: Sylux Christmas Festival</h1>
       <div className="cabin" aria-hidden="true">
         <div className="flurries"/>{step==="delivery" && <img className="sleigh" src="/sleigh.svg" alt=""/>}
-        <div className="courier"><img className="santa" src="/father.svg" alt=""/>
+        <div className="courier"><Santa/>
           <span className="letter"><img src="/heart.svg" alt=""/></span>
         </div>
         <div className="counter"/>
@@ -90,8 +89,7 @@ export default function RequestPage(){
         {step!=="welcome" && step!=="delivery" && step!=="done" && <button className="back" disabled={busy} onClick={()=>go(previous[step])}><ChevronLeft size={16}/>Kembali</button>}
         <p aria-live="polite"><span className="sr">{prompt}</span><span aria-hidden="true">{prompt.slice(0,shown)}<span style={{visibility:"hidden"}}>{prompt.slice(shown)}</span></span></p>
         {step==="welcome" && <div className="choices">
-          <button onClick={()=>{setSong(true);go("song_title")}}><Music2/>Request Lagu</button>
-          <button onClick={()=>{setSong(false);go("dedication_to")}}><Mail/>Titip Pesan</button>
+          <button onClick={()=>go("song_title")}><Music2/>Request Lagu</button>
         </div>}
         {field && <form key={field} onSubmit={e=>{e.preventDefault();if(field!=="dedication_to"&&!draft[field].trim())return;go(next[field])}}>
           {field==="message"?<textarea rows={3} aria-label="Pesan Natal" maxLength={500} required placeholder={fields[field][1]} value={draft[field]} onChange={e=>setDraft({...draft,message:e.target.value})}/>:
@@ -105,7 +103,7 @@ export default function RequestPage(){
         {step==="review" && <>
           <div className="proof" tabIndex={0}>
             <strong>{draft.is_anonymous?"Anonim":draft.display_name} → {draft.dedication_to.trim()||"Semua Outsider"}</strong>
-            {song && <div>♫ {draft.song_title} — {draft.artist}</div>}
+            <div>♫ {draft.song_title} — {draft.artist}</div>
             <div>{draft.message}</div>
           </div>
           {error && <div role="alert">{error}</div>}

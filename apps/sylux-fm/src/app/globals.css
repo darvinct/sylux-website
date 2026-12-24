@@ -457,7 +457,7 @@ html:has(.overlay-stage),body:has(.overlay-stage){background:transparent!importa
 
 /* Santa's radio desk */
 .postoffice{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;position:relative;isolation:isolate;overflow:hidden;background:#361d31;padding:0 14px max(22px,env(safe-area-inset-bottom))}
-.cabin{position:relative;flex:1 0 300px;margin:0 -14px -42px;display:flex;justify-content:center;align-items:end;container-type:size;background:#462034}
+.cabin{position:relative;flex:1 0 300px;margin:0 -14px -42px;display:flex;justify-content:center;align-items:flex-end;container-type:size;background:#462034}
 .cabin:before,.counter{content:"";position:absolute;inset:0;background:url(/studio.svg) center/max(100%,178cqh) 100% no-repeat}
 .cabin:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 56%,transparent 30%,#250d2259 90%),linear-gradient(transparent 75%,#361d31 100%)}
 .counter{clip-path:inset(74.4% 0 0)}
@@ -467,8 +467,8 @@ html:has(.overlay-stage),body:has(.overlay-stage){background:transparent!importa
 .station img{width:clamp(95px,20vw,155px)}
 .station a,.back{font-size:14px;padding:8px 12px}
 .station a{background:#27152fd9;border:2px solid #bc8058;border-radius:9px;color:#fff1cd}
-.courier{position:absolute;bottom:16%;height:min(68%,90vw);aspect-ratio:72/80;transform-origin:50% 100%;animation:comeIn .68s ease-out both;filter:drop-shadow(0 0 20px #ffa5444d)}
-.santa{width:100%;display:block;animation:breathe 2.8s ease-in-out infinite;transform-origin:bottom}
+.courier{position:absolute;bottom:16%;width:min(61.2cqh,81vw);height:min(68%,90vw);left:50%;margin-left:max(-30.6cqh,-40.5vw);transform-origin:50% 100%;animation:comeIn .68s ease-out;filter:drop-shadow(0 0 20px #ffa5444d)}
+.santa{width:100%;height:100%;display:block;animation:breathe 2.8s ease-in-out infinite;transform-origin:bottom}
 @keyframes breathe{50%{transform:scaleY(1.025) translateY(-.7%)}}
 @keyframes comeIn{from{transform:translateY(85%)}70%{transform:translateY(-4%)}}
 .delivery .courier{animation:trip 4.6s ease-in-out both}
@@ -504,7 +504,6 @@ html:has(.overlay-stage),body:has(.overlay-stage){background:transparent!importa
 @media(max-width:355px){.choices button svg{display:none}}
 @media(max-height:550px){.cabin{flex-basis:210px}.speech{min-height:0;padding-block:23px 14px}.speech p{margin:5px 0 10px;font-size:17px}.station{top:8px}}
 .overlay-card{width:min(850px,66vw);margin-left:min(21vw,290px)}
-.postman{position:absolute;bottom:0;right:96%;width:min(31vw,395px);transform-origin:bottom}
 .overlay-visible .postman{animation:bringLetter 1.2s ease-out both}
 .overlay-visible .overlay-window{animation:unfold .75s .85s ease-out both}
 @keyframes bringLetter{0%{transform:translateX(-150%) rotate(-12deg)}65%{transform:translate(4%,-4%) rotate(6deg)}100%{transform:none}}
@@ -513,5 +512,24 @@ html:has(.overlay-stage),body:has(.overlay-stage){background:transparent!importa
 .overlay-window-header{background:#a72940;border-bottom:4px solid #ffc96f}
 .overlay-content{background:#fff3ce}
 .overlay-song-inline,.overlay-station-mark{background:#27594e}
-@media(max-width:680px){.overlay-card{width:90vw;margin:10vh 0 0}.postman{width:min(30vw,18vh);bottom:95%;right:35%}.overlay-content{max-height:65vh}}
 @media(prefers-reduced-motion:reduce){.delivery .sleigh{display:none}}
+
+.welcome .speech{min-height:auto}
+.postman{position:absolute;right:99%;top:50%;translate:0 -50%;width:min(28vw,370px,51vh);display:grid;justify-items:center;gap:14px;transform-origin:bottom}
+.postman img{display:block;width:100%;height:auto}
+.santa-line{position:relative;text-align:center;width:95%;font:bold clamp(16px,1.48vw,27px)/1.25 Nunito,system-ui;color:#461f30;background:#fff7da;padding:.65em .8em;border:4px solid #592839;border-radius:16px;box-shadow:inset 0 0 0 3px #ffc16d,0 4px #3b1828;animation:cueIn .33s ease-out}
+.santa-line:after{content:"";position:absolute;left:43%;bottom:-14px;border:8px solid transparent;border-top:10px solid #592839;border-bottom:0}
+@keyframes cueIn{from{opacity:0;transform:translateY(8px) scale(.95)}}
+@media(max-width:680px){
+ .overlay-card{width:90vw;margin:0;display:flex;flex-direction:column;gap:0;max-height:96vh}
+ .postman{position:relative;inset:auto;translate:none;display:flex;flex-direction:row-reverse;width:100%;gap:6px;align-items:center;justify-content:center}
+ .postman img{width:min(23vw,15vh)}
+ .santa-line{width:68%;font-size:clamp(13px,3.65vw,18px)}
+ .santa-line:after{display:none}
+ .overlay-window{width:100%}
+ .overlay-content{max-height:65vh}
+}
+@supports not (height:1cqh){
+ .courier{left:auto;margin-left:0;width:min(42vh,81vw);height:auto;aspect-ratio:72/80}
+ .cabin:before,.counter{background-size:cover}
+}
