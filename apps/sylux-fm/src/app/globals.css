@@ -177,7 +177,7 @@ input,textarea{margin-top:4px;font-size:16px}
 .error{color:#9c163c}
 @media(max-width:480px){dialog{padding:21px 16px}.identity-option small{display:none}.field-row{grid-template-columns:1fr}.hero h1{width:min(67vw,39dvh)}}
 @media(max-height:520px) and (orientation:landscape){.hero h1{width:32dvh}.hero p{font-size:10px}.hero{top:0}}
-body:has(.site-shell){background:linear-gradient(#10054f66,#15094488),url(/village.webp) center/cover fixed #10054f}
+body:has(.site-shell){background:linear-gradient(#10054f66,#15094488),url(/studio.svg) center/cover fixed #10054f}
 .site-shell{width:min(1060px,93vw);margin:auto;padding:24px 0;overflow-wrap:anywhere}
 .staff-nav img{width:min(35vw,175px)}
 .admin-intro{text-align:center;margin:28px 0;color:#ffdc78;text-shadow:0 3px #280939}
@@ -454,3 +454,64 @@ html:has(.overlay-stage),body:has(.overlay-stage){background:transparent!importa
 .admin-intro h1{text-shadow:0 3px #180838,0 0 7px #180838,0 0 15px #180838}
 .overlay-stage{font-family:Nunito,system-ui,sans-serif}
 @media(max-width:380px){.identity-option{font-size:14px}.tile,nav .tile{padding-inline:9px}}
+
+/* Santa's radio desk */
+.postoffice{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;position:relative;isolation:isolate;overflow:hidden;background:#361d31;padding:0 14px max(22px,env(safe-area-inset-bottom))}
+.cabin{position:relative;flex:1 0 300px;margin:0 -14px -42px;display:flex;justify-content:center;align-items:end;container-type:size;background:#462034}
+.cabin:before,.counter{content:"";position:absolute;inset:0;background:url(/studio.svg) center/max(100%,178cqh) 100% no-repeat}
+.cabin:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 56%,transparent 30%,#250d2259 90%),linear-gradient(transparent 75%,#361d31 100%)}
+.counter{clip-path:inset(74.4% 0 0)}
+.flurries{position:absolute;width:max(30%,54cqh);height:45%;top:13%;background:radial-gradient(circle,#fff9dc 1px,transparent 2px) 0 0/41px 61px,radial-gradient(circle,#ffffffa6 1px,transparent 2px) 0 0/67px 83px;animation:flakes 6s linear infinite}
+@keyframes flakes{to{background-position:41px 122px,0 83px}}
+.station{position:absolute;top:16px;left:4%;right:4%;display:flex;justify-content:space-between;align-items:center}
+.station img{width:clamp(95px,20vw,155px)}
+.station a,.back{font-size:14px;padding:8px 12px}
+.station a{background:#27152fd9;border:2px solid #bc8058;border-radius:9px;color:#fff1cd}
+.courier{position:absolute;bottom:16%;height:min(68%,90vw);aspect-ratio:72/80;transform-origin:50% 100%;animation:comeIn .68s ease-out both;filter:drop-shadow(0 0 20px #ffa5444d)}
+.santa{width:100%;display:block;animation:breathe 2.8s ease-in-out infinite;transform-origin:bottom}
+@keyframes breathe{50%{transform:scaleY(1.025) translateY(-.7%)}}
+@keyframes comeIn{from{transform:translateY(85%)}70%{transform:translateY(-4%)}}
+.delivery .courier{animation:trip 4.6s ease-in-out both}
+.done .courier{animation:nodYes .7s ease-out}
+.identity .courier,.message .courier{animation:listen .5s ease both}
+@keyframes listen{to{transform:rotate(-5deg)}}
+@keyframes nodYes{25%,75%{transform:translateY(3%)}50%{transform:translateY(-4%)}}
+@keyframes trip{0%,22%,100%{transform:none}30%{transform:translate(24%,-6%) rotate(8deg)}42%,78%{transform:translate(50%,120%) scale(.45)}90%{transform:translate(-10%,-5%) rotate(-5deg)}}
+.letter{position:absolute;top:58%;left:30%;width:40%;aspect-ratio:1.6;background:linear-gradient(32deg,transparent 49%,#ce944f 50% 52%,transparent 53%) left/50% 100% no-repeat,linear-gradient(-32deg,transparent 49%,#ce944f 50% 52%,transparent 53%) right/50% 100% no-repeat,#fff1bb;border:4px solid #642a3a;display:none;place-items:center;box-shadow:inset 0 -5px #efb16e}
+.letter img{width:30%}
+.review .letter,.delivery .letter{display:grid}
+.delivery .letter{animation:stamp 4.6s both}
+@keyframes stamp{0%{transform:translateY(70%)}12%{transform:translateY(-30%) rotate(-9deg)}25%{transform:none}42%,100%{opacity:0;transform:scale(.3)}}
+.sleigh{position:absolute;width:min(30cqh,31vw);top:28%;animation:mailRun 4.6s both}
+@keyframes mailRun{0%,38%{opacity:0;transform:translate(-60%,70%) scale(.2)}47%{opacity:1}60%{transform:translate(0,-20%) rotate(-10deg)}75%,100%{opacity:0;transform:translate(68%,-45%) scale(.3)}}
+.speech{align-self:center;width:min(680px,100%);position:relative;min-height:192px;padding:30px clamp(16px,4vw,32px) 21px;background:#fff3ce;color:#401e31;border:4px solid #371628;box-shadow:inset 0 0 0 4px #edb066,inset 0 0 0 6px #fff8e4,0 0 0 2px #ffcd78,0 7px #210f21;border-radius:14px}
+.nametag{position:absolute;top:-21px;left:18px;padding:6px 18px;border-radius:9px;border:3px solid #48172e;background:#b12639;box-shadow:inset 0 3px #ef6050;color:#fff9d9;font-size:19px;display:flex;align-items:center;gap:8px}
+.nametag img{width:22px}
+.speech p{font-size:clamp(18px,2.6vw,23px);line-height:1.35;margin:4px 0 16px}
+.speech button:not(.back){padding:10px 14px 12px;min-height:47px;color:#fff9dd;background:#c0293c;box-shadow:inset 0 3px #ff7261,0 3px #56192c;border:2px solid #701d2b;border-radius:9px;gap:7px}
+.speech button:hover:enabled{filter:brightness(1.1)}
+.speech button:active{translate:0 2px}
+.speech button svg{width:19px;height:19px}
+.speech .choices button+button{background:#176254;border-color:#113c35;box-shadow:inset 0 3px #45937b,0 3px #143433}
+.choices,.proceed{display:flex;gap:10px;justify-content:space-between;align-items:center}
+.choices button{flex:1;white-space:nowrap}
+.speech .back{position:absolute;top:-2px;right:3px;color:#743246}
+.speech input,.speech textarea{margin:0;min-width:0}
+.proof{overflow:auto;max-height:20dvh;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;margin-bottom:14px;background:#fffaf0;border:2px dashed #dba469;border-radius:7px;line-height:1.5}
+.speech [role=alert]{color:#a01e39;margin-bottom:10px}
+.trail{font-size:25px;color:#b33838;text-align:center}
+@media(max-width:460px){.speech button:not(.back){padding-inline:8px;font-size:14px}.speech{min-height:170px}.choices{gap:7px}.cabin{flex-basis:260px}}
+@media(max-width:355px){.choices button svg{display:none}}
+@media(max-height:550px){.cabin{flex-basis:210px}.speech{min-height:0;padding-block:23px 14px}.speech p{margin:5px 0 10px;font-size:17px}.station{top:8px}}
+.overlay-card{width:min(850px,66vw);margin-left:min(21vw,290px)}
+.postman{position:absolute;bottom:0;right:96%;width:min(31vw,395px);transform-origin:bottom}
+.overlay-visible .postman{animation:bringLetter 1.2s ease-out both}
+.overlay-visible .overlay-window{animation:unfold .75s .85s ease-out both}
+@keyframes bringLetter{0%{transform:translateX(-150%) rotate(-12deg)}65%{transform:translate(4%,-4%) rotate(6deg)}100%{transform:none}}
+@keyframes unfold{from{clip-path:inset(49% 0 49% 0);opacity:0}to{clip-path:inset(0);opacity:1}}
+.overlay-window{border:5px solid #653049;border-radius:15px}
+.overlay-window-header{background:#a72940;border-bottom:4px solid #ffc96f}
+.overlay-content{background:#fff3ce}
+.overlay-song-inline,.overlay-station-mark{background:#27594e}
+@media(max-width:680px){.overlay-card{width:90vw;margin:10vh 0 0}.postman{width:min(30vw,18vh);bottom:95%;right:35%}.overlay-content{max-height:65vh}}
+@media(prefers-reduced-motion:reduce){.delivery .sleigh{display:none}}

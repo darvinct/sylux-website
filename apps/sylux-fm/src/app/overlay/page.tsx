@@ -11,8 +11,8 @@ import { overlayErrorMessage } from "@/lib/overlay-errors";
 const example: OverlayRequest = {
   id: "preview", display_name: "Mellie", is_anonymous: false,
   song_title: "Those Eyes", artist: "New West",
-  dedication_to: "Someone special",
-  message: "A little song for someone who makes ordinary days feel special. Thank you for being here!",
+  dedication_to: "Outsider",
+  message: "Makasih udah nemenin aku tiap malam di VC. Selamat Natal, ya!",
   updated_at: new Date().toISOString()
 };
 
@@ -84,8 +84,8 @@ export default function OverlayPage() {
   return (
     <main className="overlay-stage">
       <audio ref={soundRef} src="/sounds/tuturu-notification.ogg" preload="auto" aria-hidden="true" />
-      <div className={"overlay-card " + (visible ? "overlay-visible" : "")} aria-live="polite">
-        <div className="overlay-sparkle overlay-sparkle-one" aria-hidden="true">✦</div>
+      <div key={item?.updated_at} className={"overlay-card " + (visible ? "overlay-visible" : "")} aria-live="polite">
+        <img className="postman" src="/father.svg" alt="Santa"/>
         <section className="overlay-window overlay-note" aria-label="Luxmas: Sylux Christmas Festival dedication popup">
           <div className="overlay-window-header overlay-pink">
             <div className="overlay-window-title"><span className="overlay-capsule"/><span className="overlay-small-dot"/> <img width="100" src="/luxmas.svg" alt="Luxmas"/></div>
@@ -93,18 +93,18 @@ export default function OverlayPage() {
           </div>
           <div className="overlay-content">
             <p className="overlay-station-mark">♫ Luxmas: Sylux Christmas Festival <span>● ON AIR</span></p>
-            <p className="overlay-kicker">PESAN NATAL DARI</p>
+            <p className="overlay-kicker">SANTA BAWA SURAT DARI</p>
             <h1>{item ? publicSenderName(item) : "Outsider"}</h1>
             {item?.dedication_to && <p className="overlay-to">Untuk <strong>{item.dedication_to}</strong></p>}
             <p className={"overlay-message " + sizeClass}>{item?.message}</p>
-            <div className="overlay-song-inline">
+            {!(item?.song_title==="Surat Natal" && item.artist==="Tanpa lagu") && <div className="overlay-song-inline">
               <div className="overlay-song-inline-icon"><Music2 size={29} strokeWidth={2.5}/></div>
               <div className="overlay-song-inline-text">
                 <span className="overlay-song-inline-label">LAGU PILIHAN</span>
                 <strong className="overlay-song-title">{item?.song_title}</strong>
                 <span className="overlay-artist">{item?.artist}</span>
               </div>
-            </div>
+            </div>}
           </div>
           <div className="overlay-window-buttons" aria-hidden="true">
             <span className="overlay-pill overlay-close">CLOSE</span>

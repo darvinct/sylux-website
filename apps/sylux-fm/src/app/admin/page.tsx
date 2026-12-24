@@ -150,16 +150,16 @@ export default function AdminPage() {
         !allowed ? <div className="panel gate-panel"><h2>Akses terbatas</h2><p>Akun ini belum didaftarkan sebagai operator. Hubungi admin Sylux untuk meminta akses.</p><button className="secondary-button" onClick={logout}><LogOut size={15}/> Keluar</button><button className="secondary-button" onClick={()=>void reload()}><RefreshCw size={15}/> Cek akses</button></div> :
         <>
           <div className="dashboard-stats">
-            <div className="panel stat-panel"><small>TOTAL REQUEST</small><strong>{rows.length}</strong><span>Lagu masuk</span></div>
+            <div className="panel stat-panel"><small>TOTAL REQUEST</small><strong>{rows.length}</strong><span>Kiriman masuk</span></div>
             <div className="panel stat-panel"><small>MENUNGGU</small><strong>{pending.length}</strong><span>Belum dicek</span></div>
             <div className="panel stat-panel"><small>ANTREAN</small><strong>{approved.length}</strong><span>Siap tayang</span></div>
             <div className="panel stat-panel"><small>SELESAI</small><strong>{completed}</strong><span>{rejected} ditolak</span></div>
           </div>
           <section className="panel active-panel">
             <div className="panel-heading"><div><div className="eyebrow">SIARAN LUXMAS</div><h2>On Air</h2></div><span className={"status-tag "+(active ? "now_playing" : "pending")}>{active ? "● ON AIR" : "STANDBY"}</span></div>
-            {active ? <div className="active-request"><div><h3>{active.song_title}</h3><p>{active.artist} · dari {publicSenderName(active)}</p><blockquote>“{active.message}”</blockquote></div><button className="secondary-button" onClick={()=>void moderate(active.id,"completed")} disabled={busy}><Square size={14}/> Selesai</button></div> :
+            {active ? <div className="active-request"><div><h3>{active.song_title}</h3><p>{active.artist} · dari {publicSenderName(active)}</p>{active.dedication_to && <p>Untuk {active.dedication_to}</p>}<blockquote>“{active.message}”</blockquote></div><button className="secondary-button" onClick={()=>void moderate(active.id,"completed")} disabled={busy}><Square size={14}/> Selesai</button></div> :
               <p className="muted">Belum ada pesan yang tayang.</p>}
-            <div className="action-row"><button className="primary-button compact" disabled={busy || approved.length===0} onClick={displayNext}><Play size={17}/> Tayangkan berikutnya</button><button className="secondary-button" disabled={obsBusy} onClick={copyObsLink}><Copy size={15}/>{obsBusy ? "Menyiapkan URL…" : "Salin URL OBS"}</button><span className="muted">Pesan sebelumnya otomatis selesai saat kamu ganti lagu.</span></div>
+            <div className="action-row"><button className="primary-button compact" disabled={busy || approved.length===0} onClick={displayNext}><Play size={17}/> Tayangkan berikutnya</button><button className="secondary-button" disabled={obsBusy} onClick={copyObsLink}><Copy size={15}/>{obsBusy ? "Menyiapkan URL…" : "Salin URL OBS"}</button><span className="muted">Pesan sebelumnya otomatis selesai saat tayangan berganti.</span></div>
             {obsNotice && <div role="status" className="helper-note">{obsNotice}</div>}
             {obsLink && <input className="obs-url" aria-label="URL OBS privat" readOnly value={obsLink} onFocus={event => event.currentTarget.select()}/>}
           </section>
@@ -168,10 +168,10 @@ export default function AdminPage() {
               {pending.length === 0 && <p className="muted">Belum ada request baru.</p>}
               {pending.map(r => <div className="queue-entry" key={r.id}><div className="queue-meta"><span>{new Date(r.created_at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</span><span>{r.display_name}{r.is_anonymous ? " · ANONIM ON AIR" : ""}</span></div><h3>{r.song_title} <span>— {r.artist}</span></h3>{r.dedication_to && <p className="dedication-to">Untuk {r.dedication_to}</p>}<p className="request-message">{r.message}</p><div className="queue-actions"><button disabled={busy} className="small-button accept" onClick={()=>void moderate(r.id,"approved")}><Check size={15}/> Terima</button><button disabled={busy} className="small-button reject" onClick={()=>void moderate(r.id,"rejected")}><X size={15}/> Tolak</button></div></div>)}
             </section>
-            <section className="panel queue-panel"><div className="panel-heading"><div><div className="eyebrow">SIAP TAYANG</div><h2>Antrean lagu</h2></div><span className="count-label">{approved.length}</span></div>
+            <section className="panel queue-panel"><div className="panel-heading"><div><div className="eyebrow">SIAP TAYANG</div><h2>Antrean siaran</h2></div><span className="count-label">{approved.length}</span></div>
               {approved.length === 0 && <p className="muted">Antrean masih kosong.</p>}
               {approved.map((r,i) => <div className="approved-entry" key={r.id}><span className="queue-number">{String(i+1).padStart(2,"0")}</span><div><strong>{r.song_title}</strong><span>{r.artist} · {publicSenderName(r)}</span></div><span className="status-tag approved">READY</span></div>)}
-              <div className="helper-note">Urut dari yang masuk duluan. Host memutar lagu secara manual.</div>
+              <div className="helper-note">Urut dari yang masuk duluan. Untuk surat tanpa lagu, cukup bacakan pesannya.</div>
             </section>
           </div>
         </>

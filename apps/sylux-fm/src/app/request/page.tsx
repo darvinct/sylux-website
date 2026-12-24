@@ -1,111 +1,119 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
 import Script from "next/script";
-import { ArrowUpRight, Send } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Mail, Music2, ArrowRight, Send, ChevronLeft } from "lucide-react";
 
-const initialForm = { display_name: "", song_title: "", artist: "", dedication_to: "", message: "", is_anonymous: false };
+const blank = { song_title:"", artist:"", dedication_to:"", message:"", display_name:"", is_anonymous:false };
+const fields = {
+  song_title: ["Lagu apa yang mau kamu dengar?", "Judul lagu", 120],
+  artist: ["Siapa yang nyanyi?", "Penyanyi atau band", 120],
+  dedication_to: ["Surat ini buat siapa?", "Nama penerima (boleh kosong)", 64],
+  message: ["Apa yang mau Santa bacakan?", "Tulis pesanmu di sini…", 500],
+  display_name: ["Nama siapa yang Santa tulis di amplop?", "Nama panggilanmu", 64]
+} as const;
+type Step = keyof typeof fields | "welcome" | "identity" | "review" | "delivery" | "done";
 
-export default function RequestPage() {
-  const [form, setForm] = useState(initialForm);
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
-  const [error, setError] = useState("");
-
-  const modal = useRef<HTMLDialogElement>(null);
-  const [intro, setIntro] = useState(true);
-  useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const timer = setTimeout(() => setIntro(false), reduced ? 0 : 5000);
-    return () => clearTimeout(timer);
-  }, []);
-
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (busy) return;
-    setBusy(true); setError(""); setNotice("");
-    try {
-      const response = await fetch("/api/guest-request", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form)
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Request belum terkirim. Coba lagi, ya.");
-      setNotice("Request berhasil masuk ke antrean. Tunggu persetujuan operator.");
-      setForm(initialForm);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to submit request.");
-    } finally { setBusy(false); }
+export default function RequestPage(){
+  const [intro,setIntro]=useState(true);
+  const [step,setStep]=useState<Step>("welcome");
+  const [song,setSong]=useState(true);
+  const [draft,setDraft]=useState(blank);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const lock=useRef(false);
+  const field=step in fields ? step as keyof typeof fields : null;
+  const prompts={
+    welcome:"Ho ho ho! Mau request lagu atau titip pesan malam ini?",
+    identity:"Mau Santa sebut namamu saat dibacakan?",
+    review:"Coba cek dulu, sudah pas semua?",
+    delivery:"Sebentar, Santa antar suratmu ke studio dulu!",
+    done:"Sudah terkirim! Suratmu masuk antrean operator. Tinggal tunggu giliran, ya!"
+  };
+  const prompt=field ? fields[field][0] : prompts[step as keyof typeof prompts];
+  const [shown,setShown]=useState(0);
+  useEffect(()=>{
+    const timer=setTimeout(()=>setIntro(false),matchMedia("(prefers-reduced-motion: reduce)").matches?0:4600);
+    return ()=>clearTimeout(timer);
+  },[]);
+  useEffect(()=>{
+    if(intro)return;
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches){setShown(prompt.length);return;}
+    let n=0;
+    const id=setInterval(()=>{setShown(++n);if(n>=prompt.length)clearInterval(id)},23);
+    return ()=>clearInterval(id);
+  },[prompt,intro]);
+  useEffect(()=>{
+    if(step!=="delivery")return;
+    const timer=setTimeout(()=>{setShown(0);setStep("done")},matchMedia("(prefers-reduced-motion: reduce)").matches?100:4600);
+    return ()=>clearTimeout(timer);
+  },[step]);
+  function go(to:Step){
+    setError("");setShown(0);setStep(to);
   }
-
-  return (
-    <>
-      <Script src="/festival.js" strategy="afterInteractive"/>
-      {intro && <div id="opening" className="playing" aria-label="Selamat Natal dari SYLUX">
-        <canvas id="winter" aria-hidden="true"/>
-        <div className="introScene">
-          <div className="signature"><img src="/brand.svg" alt="Sylux"/></div>
-          <div className="welcomeTitle"><img src="/luxmas.svg" alt="Luxmas"/></div>
-          <div className="greeting">Selamat Natal, Outsider!</div>
-          <div className="ribbon"/>
+  const previous:Record<Step,Step>={welcome:"welcome",song_title:"welcome",artist:"song_title",dedication_to:song?"artist":"welcome",message:"dedication_to",identity:"message",display_name:"identity",review:draft.is_anonymous?"identity":"display_name",delivery:"review",done:"welcome"};
+  const next:Record<keyof typeof fields,Step>={song_title:"artist",artist:"dedication_to",dedication_to:"message",message:"identity",display_name:"review"};
+  async function send(){
+    if(lock.current)return;
+    lock.current=true;setBusy(true);setError("");
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),20000);
+    try{
+      const response=await fetch("/api/guest-request",{method:"POST",headers:{"Content-Type":"application/json"},signal:controller.signal,
+        body:JSON.stringify({...draft, display_name:draft.is_anonymous?"":draft.display_name,
+          ...(!song?{song_title:"Surat Natal",artist:"Tanpa lagu"}:{})})});
+      if(response.status===429){setError("Tunggu satu menit setelah kiriman terakhir, ya.");return;}
+      if(!response.ok || (await response.json()).success!==true){setError("Belum terkirim. Cek isianmu atau coba lagi sebentar.");return;}
+      go("delivery");
+    }catch{setError("Koneksi terputus. Santa belum bisa memastikan suratmu sampai.")}
+    finally{clearTimeout(timeout);lock.current=false;setBusy(false);}
+  }
+  return <>
+    <Script src="/arrival.js" strategy="afterInteractive"/>
+    {intro && <div id="opening" className="playing">
+      <canvas id="winter" aria-hidden="true"/>
+      <div className="introScene"><div className="welcomeTitle"><img src="/luxmas.svg" alt="Luxmas"/></div>
+      <div className="greeting">Sylux Christmas Festival</div><div className="ribbon"/></div>
+      <button id="skip" onClick={()=>setIntro(false)}>Lewati »</button></div>}
+    <main inert={intro} className={"postoffice "+step}>
+      <h1 className="sr">Luxmas: Sylux Christmas Festival</h1>
+      <div className="cabin" aria-hidden="true">
+        <div className="flurries"/>{step==="delivery" && <img className="sleigh" src="/sleigh.svg" alt=""/>}
+        <div className="courier"><img className="santa" src="/father.svg" alt=""/>
+          <span className="letter"><img src="/heart.svg" alt=""/></span>
         </div>
-        <button id="skip" onClick={()=>setIntro(false)}>Lewati »</button>
-      </div>}
-      <main className="festival" inert={intro}>
-        <div id="viewport"><section id="world" aria-label="Desa Natal">
-          <img id="scene" src="/village.webp" alt="Pohon Natal di tengah desa Sylux"/>
-          <div id="shine"/><div id="lights"/>
-          <div id="villagers"><canvas id="square" width="1671" height="751" aria-hidden="true"/></div>
-        </section></div>
-        <div id="snow" aria-hidden="true"/><span id="giggled" className="sr" aria-live="polite"/>
-        <header>
-          <div className="logo"><img src="/heart.svg" alt=""/><img className="brand" src="/brand.svg" alt="Sylux"/></div>
-          <nav><a className="tile" href="/admin">Operator <ArrowUpRight size={16}/></a></nav>
-        </header>
-        <div className="hero">
-          <h1 aria-label="Luxmas: Sylux Christmas Festival"><img src="/luxmas.svg" alt="Luxmas"/></h1>
-          <p>Sylux Christmas Festival</p>
-        </div>
-        <div className="actions">
-          <button id="write" className="red" onClick={()=>modal.current?.showModal()}>
-            <svg viewBox="0 0 20 20"><path fill="#602137" d="M1 5h2V3h14v2h2v12H1Z"/><path fill="#ffefc8" d="M2 5h16v10H2z"/><path fill="#d99e79" d="M2 6h2v1h2v1h2v1h4V8h2V7h2V6h2v2h-2v1h-2v1h-2v1H8v-1H6V9H4V8H2z"/><path fill="#ef334c" d="M7 8h2v1h2V8h2v4h-1v1h-1v1H9v-1H8v-1H7z"/></svg><img src="/request.svg" alt="Request Lagu"/>
-          </button>
-          <a id="browse" href="https://sylux-pohon-harapan.vercel.app/">Ke Wishmas Tree »</a>
-        </div>
-        <dialog ref={modal} id="modal" aria-labelledby="request-title">
-          <button id="close" aria-label="Tutup" onClick={()=>modal.current?.close()}>×</button>
-          <h2 id="request-title">Request Lagu</h2>
-          <p className="hint">Kirim lagu buat siapa malam ini? Host akan bacain pesanmu kalau kebagian waktu siaran.</p>
-          <form onSubmit={submit}>
-            <fieldset className="identity-choice">
-              <legend>Saat dibacakan</legend>
-              <div className="identity-options">
-                <label className={"identity-option " + (!form.is_anonymous ? "identity-selected" : "")}>
-                  <input type="radio" name="sender-visibility" checked={!form.is_anonymous} onChange={() => setForm({ ...form, is_anonymous: false })}/>
-                  <span><strong>Pakai nama</strong><small>Nama kamu disebut</small></span>
-                </label>
-                <label className={"identity-option " + (form.is_anonymous ? "identity-selected" : "")}>
-                  <input type="radio" name="sender-visibility" checked={form.is_anonymous} onChange={() => setForm({ ...form, is_anonymous: true })}/>
-                  <span><strong>Anonim</strong><small>Nama disembunyikan</small></span>
-                </label>
-              </div>
-            </fieldset>
-            {!form.is_anonymous && <label>Nama kamu <span>*</span>
-              <input required maxLength={64} value={form.display_name} onChange={e => setForm({ ...form, display_name: e.target.value })} placeholder="Nama panggilan"/>
-            </label>}
-            <div className="field-row">
-              <label>Judul lagu <span>*</span><input required maxLength={120} value={form.song_title} onChange={e => setForm({ ...form, song_title:e.target.value })} placeholder="Last Christmas"/></label>
-              <label>Penyanyi <span>*</span><input required maxLength={120} value={form.artist} onChange={e => setForm({ ...form, artist:e.target.value })} placeholder="Wham!"/></label>
-            </div>
-            <label>Untuk <small>(opsional)</small><input maxLength={64} value={form.dedication_to} onChange={e => setForm({ ...form, dedication_to:e.target.value })} placeholder="Nama atau panggilan"/></label>
-            <label>Pesan Natal <span>*</span><textarea required maxLength={500} rows={3} value={form.message} onChange={e => setForm({ ...form, message:e.target.value })} placeholder="Makasih udah nemenin aku tahun ini…"/></label>
-            <div className="form-bottom"><span>{form.message.length} / 500 karakter</span><span>Tanpa login Discord</span></div>
-            <button className="red" type="submit" disabled={busy}><Send size={17}/>{busy ? "Mengirim…" : "Kirim request"}<ArrowUpRight size={17}/></button>
-          </form>
-          {notice && <div role="status" className="notice success">{notice}</div>}
-          {error && <div role="alert" className="notice error">{error}</div>}
-        </dialog>
-      </main>
-    </>
-  );
+        <div className="counter"/>
+      </div>
+      <nav className="station"><img src="/luxmas.svg" alt="Luxmas"/><a href="/admin">Operator ↗</a></nav>
+      <section className="speech" aria-label="Percakapan dengan Santa">
+        <div className="nametag"><img src="/heart.svg" alt=""/> Santa</div>
+        {step!=="welcome" && step!=="delivery" && step!=="done" && <button className="back" disabled={busy} onClick={()=>go(previous[step])}><ChevronLeft size={16}/>Kembali</button>}
+        <p aria-live="polite"><span className="sr">{prompt}</span><span aria-hidden="true">{prompt.slice(0,shown)}<span style={{visibility:"hidden"}}>{prompt.slice(shown)}</span></span></p>
+        {step==="welcome" && <div className="choices">
+          <button onClick={()=>{setSong(true);go("song_title")}}><Music2/>Request Lagu</button>
+          <button onClick={()=>{setSong(false);go("dedication_to")}}><Mail/>Titip Pesan</button>
+        </div>}
+        {field && <form key={field} onSubmit={e=>{e.preventDefault();if(field!=="dedication_to"&&!draft[field].trim())return;go(next[field])}}>
+          {field==="message"?<textarea rows={3} aria-label="Pesan Natal" maxLength={500} required placeholder={fields[field][1]} value={draft[field]} onChange={e=>setDraft({...draft,message:e.target.value})}/>:
+            <input aria-label={fields[field][1]} required={field!=="dedication_to"} maxLength={fields[field][2]} placeholder={fields[field][1]} value={draft[field]} onChange={e=>setDraft({...draft,[field]:e.target.value})}/>}
+          <div className="proceed"><small>{draft[field].length} / {fields[field][2]}</small><button disabled={field!=="dedication_to"&&!draft[field].trim()}>{field==="dedication_to"&&!draft[field].trim()?"Lewati":"Lanjut"} <ArrowRight/></button></div>
+        </form>}
+        {step==="identity" && <div className="choices">
+          <button onClick={()=>{setDraft({...draft,is_anonymous:false});go("display_name")}}>Pakai nama</button>
+          <button onClick={()=>{setDraft({...draft,is_anonymous:true});go("review")}}>Anonim</button>
+        </div>}
+        {step==="review" && <>
+          <div className="proof" tabIndex={0}>
+            <strong>{draft.is_anonymous?"Anonim":draft.display_name} → {draft.dedication_to.trim()||"Semua Outsider"}</strong>
+            {song && <div>♫ {draft.song_title} — {draft.artist}</div>}
+            <div>{draft.message}</div>
+          </div>
+          {error && <div role="alert">{error}</div>}
+          <button disabled={busy} onClick={send}><Send/>{busy?"Mengirim…":"Kirim ke Santa"}</button>
+        </>}
+        {step==="delivery" && <div className="trail" aria-hidden="true">✦　✦　✦</div>}
+        {step==="done" && <button onClick={()=>{setDraft(blank);go("welcome")}}>Kirim lagi <ArrowRight/></button>}
+      </section>
+    </main>
+  </>;
 }
