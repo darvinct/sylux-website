@@ -72,7 +72,7 @@ export default function AdminPage() {
     if (!db) return;
     const { error: loginError } = await db.auth.signInWithOAuth({
       provider: "discord",
-      options: { redirectUntuk window.location.origin + "/auth/callback?next=/admin" }
+      options: { redirectTo: window.location.origin + "/auth/callback?next=/admin" }
     });
     if (loginError) setError(loginError.message);
   }
