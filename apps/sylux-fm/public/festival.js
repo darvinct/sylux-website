@@ -625,7 +625,8 @@ function stroll(a,lo,hi,y,speed,offset,gift){
 let snowTile;
 function snowBank(){
  const village=document.getElementById('scene');
- if(!village?.naturalWidth)return;
+ // Wait until the image can be drawn before caching the snow patch.
+ if(!village?.complete || !village.naturalWidth)return;
  if(!snowTile){
   snowTile=document.createElement('canvas');
   snowTile.width=139;snowTile.height=163;
@@ -644,6 +645,7 @@ function snowBank(){
  ctx.drawImage(snowTile,1272,705);
 }
 function calico(a,t){
+ if(!snowTile)return;
  const excited=a.age<1.38&&!a.angry,still=reduced.matches;
  const hop=excited&&!still?Math.abs(Math.sin(a.age*7.3))*12*(1-a.age/1.38):0;
  const walking=!still&&!excited&&(a.returning||(!a.displaced&&!a.paused&&Math.abs(Math.sin(a.elapsed*.93))>.46));

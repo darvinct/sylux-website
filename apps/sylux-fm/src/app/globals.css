@@ -450,3 +450,7 @@ html:has(.overlay-stage),body:has(.overlay-stage){background:transparent!importa
 .overlay-song-inline,.overlay-station-mark{background:#392779;color:#fff6de}
 .overlay-song-inline-icon{background:#cc2544}
 .overlay-station-mark span,.overlay-song-inline-label,.overlay-artist{color:#ffdc78}
+
+.admin-intro h1{text-shadow:0 3px #180838,0 0 7px #180838,0 0 15px #180838}
+.overlay-stage{font-family:Nunito,system-ui,sans-serif}
+@media(max-width:380px){.identity-option{font-size:14px}.tile,nav .tile{padding-inline:9px}}
