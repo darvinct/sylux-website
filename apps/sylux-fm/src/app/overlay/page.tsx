@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Music2 } from "lucide-react";
+import Santa from "../Santa";
 import type { OverlayRequest } from "@/lib/requests";
 import { publicSenderName } from "@/lib/requests";
 import { createPopup } from "@/lib/popup";
@@ -23,6 +23,8 @@ export default function OverlayPage() {
   const [warning, setWarning] = useState("");
   const [lines,setLines]=useState<string[]>([]);
   const [cue,setCue]=useState(0);
+  const [previewMode,setPreviewMode]=useState<"live"|"demo"|"phone">("live");
+  const paper=useRef<HTMLDivElement>(null);
   const soundRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
@@ -51,6 +53,7 @@ export default function OverlayPage() {
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     if (preview === "1" || preview === "anonymous") {
+      setPreviewMode(params.get("portrait")==="1"?"phone":"demo");
       popup.display({ ...example, is_anonymous: preview === "anonymous" });
       return () => { alive = false; popup.clear(); soundRef.current?.pause(); };
     }
@@ -90,44 +93,62 @@ export default function OverlayPage() {
     return ()=>timers.forEach(t=>clearTimeout(t));
   },[visible,lines]);
 
-  const length = item?.message.length ?? 0;
-  const sizeClass = length > 380 ? "message-extra-long" : length > 180 ? "message-long" : "";
+  // Long letters can exceed a short OBS source. Pan once, with reading time at either end.
+  useEffect(()=>{
+    const el=paper.current;
+    if(!el || !visible)return;
+    el.scrollTop=0;
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    let frame=0;
+    const start=performance.now()+4200;
+    const pan=(now:number)=>{
+      const progress=Math.max(0, Math.min(1,(now-start)/(POPUP_DURATION_MS-9000)));
+      const distance=el.scrollHeight-el.clientHeight;
+      if(distance>0)el.scrollTop=progress*distance;
+      if(progress<1 && distance>0)frame=requestAnimationFrame(pan);
+    };
+    const timer=setTimeout(()=>{frame=requestAnimationFrame(pan)},4100);
+    return ()=>{clearTimeout(timer);cancelAnimationFrame(frame)};
+  },[item,visible]);
 
+  const length=(item?.message.length??0)+(item?.display_name.length??0)+(item?.dedication_to?.length??0);
+  const sizeClass=length>350?"message-extra-long":length>175?"message-long":"";
+  const hasSong=item && !(item.song_title==="Surat Natal" && item.artist==="Tanpa lagu");
   return (
-    <main className="overlay-stage">
+    <main className={"overlay-stage "+previewMode}>
       <audio ref={soundRef} src="/sounds/tuturu-notification.ogg" preload="auto" aria-hidden="true" />
-      <div key={item?.updated_at} className={"overlay-card " + (visible ? "overlay-visible" : "")} aria-live="polite">
-        <div className="postman">
-          <div className="santa-line" key={cue} role="status">{lines[cue]}</div>
-          <img src="/father.svg" alt="Santa"/>
-        </div>
-        <section className="overlay-window overlay-note" aria-label="Luxmas: Sylux Christmas Festival dedication popup">
-          <div className="overlay-window-header overlay-pink">
-            <div className="overlay-window-title"><span className="overlay-capsule"/><span className="overlay-small-dot"/> <img width="100" src="/luxmas.svg" alt="Luxmas"/></div>
-            <div className="overlay-window-dots" aria-hidden="true"><i/><i/><i/></div>
+      <div className="mail-scene">
+        <div key={item?.updated_at} className={"overlay-card " + (visible ? "overlay-visible" : "")} aria-live="polite" aria-hidden={!visible}>
+          <div className="postman">
+            <div className="santa-line" key={cue} role="status">{lines[cue]}</div>
+            <Santa/>
           </div>
-          <div className="overlay-content">
-            <p className="overlay-station-mark">♫ Luxmas: Sylux Christmas Festival <span>● ON AIR</span></p>
-            <p className="overlay-kicker">SANTA BAWA SURAT DARI</p>
-            <h1>{item ? publicSenderName(item) : "Outsider"}</h1>
-            {item?.dedication_to && <p className="overlay-to">Untuk <strong>{item.dedication_to}</strong></p>}
-            <p className={"overlay-message " + sizeClass}>{item?.message}</p>
-            {!(item?.song_title==="Surat Natal" && item.artist==="Tanpa lagu") && <div className="overlay-song-inline">
-              <div className="overlay-song-inline-icon"><Music2 size={29} strokeWidth={2.5}/></div>
-              <div className="overlay-song-inline-text">
-                <span className="overlay-song-inline-label">LAGU PILIHAN</span>
-                <strong className="overlay-song-title">{item?.song_title}</strong>
-                <span className="overlay-artist">{item?.artist}</span>
+          <section className="overlay-window" aria-label="Surat Natal Luxmas">
+            <div className="overlay-content" ref={paper}>
+              <div className="letterhead">
+                <div><img src="/luxmas.svg" alt="Luxmas"/><span>Sylux Christmas Festival</span></div>
+                <div className="postage" aria-hidden="true">
+                  <svg viewBox="0 0 70 34" fill="none" stroke="currentColor" strokeWidth="2">
+                    {[6,14,22].map(y=><path key={y} d={`M1 ${y} q9 -6 18 0t18 0t18 0t14 0`}/>)}
+                  </svg>
+                  <i><img src="/heart.svg" alt=""/></i>
+                </div>
               </div>
-            </div>}
-          </div>
-          <div className="overlay-window-buttons" aria-hidden="true">
-            <span className="overlay-pill overlay-close">CLOSE</span>
-            <span className="overlay-pill overlay-okay">OKAY</span>
-          </div>
-        </section>
-        <div className="overlay-sparkle overlay-sparkle-two" aria-hidden="true">✦</div>
+              <div className="correspondents">
+                <div><span>Dari</span><h1>{item ? publicSenderName(item) : "Outsider"}</h1></div>
+                <div><span>Untuk</span><strong className="overlay-to">{item?.dedication_to||"Semua Outsider"}</strong></div>
+              </div>
+              <p className={"overlay-message "+sizeClass}>{item?.message}</p>
+              {hasSong && <div className="record">
+                <div className="vinyl" aria-hidden="true"/>
+                <div><strong className="overlay-song-title">{item.song_title}</strong><span>{item.artist}</span></div>
+                <div className="meter" aria-hidden="true">{[12,24,36,18,32,44,26,12,26,18,8].map((h,i)=><i key={i} style={{height:h+"%",animationDelay:(-i*.27)+"s"}}/>)}</div>
+              </div>}
+            </div>
+          </section>
+        </div>
       </div>
+      {!visible && item && previewMode!=="live" && <button className="again" onClick={()=>window.location.reload()}>Putar ulang preview</button>}
       {warning && <div className="overlay-warning">{warning}</div>}
     </main>
   );
