@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import Link from "next/link";
-import { Disc3, RadioTower, ArrowUpRight, Send, Clock3 } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import Script from "next/script";
+import { ArrowUpRight, Send } from "lucide-react";
 
 const initialForm = { display_name: "", song_title: "", artist: "", dedication_to: "", message: "", is_anonymous: false };
 
@@ -11,6 +11,14 @@ export default function RequestPage() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+
+  const modal = useRef<HTMLDialogElement>(null);
+  const [intro, setIntro] = useState(true);
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = setTimeout(() => setIntro(false), reduced ? 0 : 5000);
+    return () => clearTimeout(timer);
+  }, []);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -22,7 +30,7 @@ export default function RequestPage() {
         body: JSON.stringify(form)
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Unable to submit request.");
+      if (!response.ok) throw new Error(result.error || "Request belum terkirim. Coba lagi, ya.");
       setNotice("Request berhasil masuk ke antrean. Tunggu persetujuan operator.");
       setForm(initialForm);
     } catch (err) {
@@ -31,78 +39,73 @@ export default function RequestPage() {
   }
 
   return (
-    <main className="site-shell">
-      <header className="site-header">
-        <div className="brand"><span className="brand-icon"><RadioTower size={18}/></span><span className="brand-wordmark">LUXCAST<span className="accent">: AFTERHOURS</span></span></div>
-        <div className="header-links"><span className="live-pill"><i/> SYLUX BOARDCAST</span><Link href="/admin" className="subtle-link">Operator <ArrowUpRight size={14}/></Link></div>
-      </header>
-
-      <section className="hero">
-        <div className="luxcast-banner" aria-hidden="true">
-          <img src="/luxcast-hero.svg" width={2048} height={503} alt="" />
+    <>
+      <Script src="/festival.js" strategy="afterInteractive"/>
+      {intro && <div id="opening" className="playing" aria-label="Selamat Natal dari SYLUX">
+        <canvas id="winter" aria-hidden="true"/>
+        <div className="introScene">
+          <div className="signature"><img src="/brand.svg" alt="Sylux"/></div>
+          <div className="welcomeTitle"><img src="/luxmas.svg" alt="Luxmas"/></div>
+          <div className="greeting">Selamat Natal, Outsider!</div>
+          <div className="ribbon"/>
         </div>
-        <h1 className="luxcast-a11y-title">Turn Your Feelings Into a Song</h1>
-        <div className="luxcast-mobile-title" aria-hidden="true">
-          <div className="eyebrow"><span className="tiny-line"/> WHERE WORDS MEET MELODIES</div>
-          <p>Turn Your Feelings <em>Into a Song</em></p>
+        <button id="skip" onClick={()=>setIntro(false)}>Lewati »</button>
+      </div>}
+      <main className="festival" inert={intro}>
+        <div id="viewport"><section id="world" aria-label="Desa Natal">
+          <img id="scene" src="/village.webp" alt="Pohon Natal di tengah desa Sylux"/>
+          <div id="shine"/><div id="lights"/>
+          <div id="villagers"><canvas id="square" width="1671" height="751" aria-hidden="true"/></div>
+        </section></div>
+        <div id="snow" aria-hidden="true"/><span id="giggled" className="sr" aria-live="polite"/>
+        <header>
+          <div className="logo"><img src="/heart.svg" alt=""/><img className="brand" src="/brand.svg" alt="Sylux"/></div>
+          <nav><a className="tile" href="/admin">Operator <ArrowUpRight size={16}/></a></nav>
+        </header>
+        <div className="hero">
+          <h1 aria-label="Luxmas: Sylux Christmas Festival"><img src="/luxmas.svg" alt="Luxmas"/></h1>
+          <p>Sylux Christmas Festival</p>
         </div>
-        <p>Let your feelings fill the night. Pilih lagu favoritmu, tulis pesan untuk seseorang, dan biarkan ceritamu mengudara bersama LUXCAST: AFTERHOURS.</p>
-      </section>
-
-      <div className="content-grid">
-        <section className="panel form-panel">
-          <div className="panel-heading">
-            <div><div className="eyebrow">01 / SEND YOUR STORY</div><h2>Let your story be heard</h2></div>
-            <div className="round-icon"><Disc3 size={22}/></div>
-          </div>
+        <div className="actions">
+          <button id="write" className="red" onClick={()=>modal.current?.showModal()}>
+            <svg viewBox="0 0 20 20"><path fill="#602137" d="M1 5h2V3h14v2h2v12H1Z"/><path fill="#ffefc8" d="M2 5h16v10H2z"/><path fill="#d99e79" d="M2 6h2v1h2v1h2v1h4V8h2V7h2V6h2v2h-2v1h-2v1h-2v1H8v-1H6V9H4V8H2z"/><path fill="#ef334c" d="M7 8h2v1h2V8h2v4h-1v1h-1v1H9v-1H8v-1H7z"/></svg><img src="/request.svg" alt="Request Lagu"/>
+          </button>
+          <a id="browse" href="https://sylux-pohon-harapan.vercel.app/">Ke Wishmas Tree »</a>
+        </div>
+        <dialog ref={modal} id="modal" aria-labelledby="request-title">
+          <button id="close" aria-label="Tutup" onClick={()=>modal.current?.close()}>×</button>
+          <h2 id="request-title">Request Lagu</h2>
+          <p className="hint">Kirim lagu buat siapa malam ini? Host akan bacain pesanmu kalau kebagian waktu siaran.</p>
           <form onSubmit={submit}>
             <fieldset className="identity-choice">
-              <legend>SENDER IDENTITY</legend>
+              <legend>Saat dibacakan</legend>
               <div className="identity-options">
                 <label className={"identity-option " + (!form.is_anonymous ? "identity-selected" : "")}>
                   <input type="radio" name="sender-visibility" checked={!form.is_anonymous} onChange={() => setForm({ ...form, is_anonymous: false })}/>
-                  <span><strong>Use my name</strong><small>Show your chosen name on air</small></span>
+                  <span><strong>Pakai nama</strong><small>Nama kamu disebut</small></span>
                 </label>
                 <label className={"identity-option " + (form.is_anonymous ? "identity-selected" : "")}>
                   <input type="radio" name="sender-visibility" checked={form.is_anonymous} onChange={() => setForm({ ...form, is_anonymous: true })}/>
-                  <span><strong>Anonymous</strong><small>Show Anonymous on air</small></span>
+                  <span><strong>Anonim</strong><small>Nama disembunyikan</small></span>
                 </label>
               </div>
             </fieldset>
-            {!form.is_anonymous && <label>Your name <span>*</span>
-              <input required maxLength={64} value={form.display_name} onChange={e => setForm({ ...form, display_name: e.target.value })} placeholder="Enter your name"/>
+            {!form.is_anonymous && <label>Nama kamu <span>*</span>
+              <input required maxLength={64} value={form.display_name} onChange={e => setForm({ ...form, display_name: e.target.value })} placeholder="Nama panggilan"/>
             </label>}
             <div className="field-row">
-              <label>Song title <span>*</span><input required maxLength={120} value={form.song_title} onChange={e => setForm({ ...form, song_title:e.target.value })} placeholder="e.g. Those Eyes"/></label>
-              <label>Artist <span>*</span><input required maxLength={120} value={form.artist} onChange={e => setForm({ ...form, artist:e.target.value })} placeholder="e.g. New West"/></label>
+              <label>Judul lagu <span>*</span><input required maxLength={120} value={form.song_title} onChange={e => setForm({ ...form, song_title:e.target.value })} placeholder="Last Christmas"/></label>
+              <label>Penyanyi <span>*</span><input required maxLength={120} value={form.artist} onChange={e => setForm({ ...form, artist:e.target.value })} placeholder="Wham!"/></label>
             </div>
-            <label>Dedicated to <small>(OPTIONAL)</small><input maxLength={64} value={form.dedication_to} onChange={e => setForm({ ...form, dedication_to:e.target.value })} placeholder="Someone special..."/></label>
-            <label>Your message <span>*</span><textarea required maxLength={500} rows={5} value={form.message} onChange={e => setForm({ ...form, message:e.target.value })} placeholder="Your words will be read live on air..."/></label>
-            <div className="form-bottom"><span>{form.message.length} / 500 characters</span><span>Free · No Discord login required</span></div>
-            <button className="primary-button" type="submit" disabled={busy}><Send size={17}/>{busy ? "Submitting..." : "Send dedication"}<ArrowUpRight size={17}/></button>
+            <label>Untuk <small>(opsional)</small><input maxLength={64} value={form.dedication_to} onChange={e => setForm({ ...form, dedication_to:e.target.value })} placeholder="Nama atau panggilan"/></label>
+            <label>Pesan Natal <span>*</span><textarea required maxLength={500} rows={3} value={form.message} onChange={e => setForm({ ...form, message:e.target.value })} placeholder="Makasih udah nemenin aku tahun ini…"/></label>
+            <div className="form-bottom"><span>{form.message.length} / 500 karakter</span><span>Tanpa login Discord</span></div>
+            <button className="red" type="submit" disabled={busy}><Send size={17}/>{busy ? "Mengirim…" : "Kirim request"}<ArrowUpRight size={17}/></button>
           </form>
           {notice && <div role="status" className="notice success">{notice}</div>}
           {error && <div role="alert" className="notice error">{error}</div>}
-        </section>
-
-        <aside className="sidebar">
-          <div className="panel secondary-panel">
-            <div className="eyebrow">NOW TUNING IN</div>
-            <div className="station-art"><RadioTower size={52} strokeWidth={1}/><div className="frequency">LUX<span>CAST</span></div><div className="frequency-caption">AFTERHOURS: SYLUX BOARDCAST</div></div>
-            <div className="sidebar-footer"><span><i className="status-dot"/> ON AIR</span><span>LET YOUR FEELINGS FILL THE NIGHT</span></div>
-          </div>
-          <div className="panel info-panel">
-            <div className="eyebrow">HOW IT WORKS</div>
-            <div className="info-item"><span>01</span><p>Choose a name or send anonymously, then fill in your song request.</p></div>
-            <div className="info-item"><span>02</span><p>Operator checks and approves your message.</p></div>
-            <div className="info-item"><span>03</span><p>Host reads it on air and plays the song manually.</p></div>
-            <div className="info-foot"><Clock3 size={15}/> Requests are played as airtime allows.</div>
-          </div>
-
-        </aside>
-      </div>
-      <footer className="site-footer"><span>© LUXCAST: AFTERHOURS · WHERE WORDS MEET MELODIES</span><span>Made for the community.</span></footer>
-    </main>
+        </dialog>
+      </main>
+    </>
   );
 }
-

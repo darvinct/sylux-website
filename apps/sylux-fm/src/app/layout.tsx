@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "LUXCAST: AFTERHOURS — Where Words Meet Melodies",
-  description: "Where words meet melodies. Turn your feelings into a song — request lagu dan kirim pesan dedikasi lewat LUXCAST: AFTERHOURS."
+  title: "Luxmas: Sylux Christmas Festival",
+  icons: { icon: "/heart.svg" },
+  description: "Request lagu dan titip pesan Natal buat seseorang di siaran Luxmas bersama SYLUX."
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

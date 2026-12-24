@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { RadioTower, LogOut, Play, Check, X, Square, RefreshCw, ArrowUpRight, Copy } from "lucide-react";
+
+import { LogOut, Play, Check, X, Square, RefreshCw, ArrowUpRight, Copy } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import { publicSenderName, type RadioRequest } from "@/lib/requests";
@@ -72,7 +72,7 @@ export default function AdminPage() {
     if (!db) return;
     const { error: loginError } = await db.auth.signInWithOAuth({
       provider: "discord",
-      options: { redirectTo: window.location.origin + "/auth/callback?next=/admin" }
+      options: { redirectUntuk window.location.origin + "/auth/callback?next=/admin" }
     });
     if (loginError) setError(loginError.message);
   }
@@ -139,43 +139,45 @@ export default function AdminPage() {
 
   return (
     <main className="site-shell">
-      <header className="site-header">
-        <div className="brand"><span className="brand-icon"><RadioTower size={18}/></span><span className="brand-wordmark">LUXCAST<span className="accent">: AFTERHOURS</span></span></div>
-        <div className="header-links"><span className="live-pill"><i/> CONTROL ROOM</span><Link className="subtle-link" href="/request">Member portal <ArrowUpRight size={14}/></Link></div>
-      </header>
-      <section className="admin-intro"><div className="eyebrow">LUXCAST: AFTERHOURS / OPERATIONS</div><h1>Control <em>Room.</em></h1><p>Kelola permintaan lagu, moderasi pesan, dan atur popup OBS.</p></section>
-      {!user ? <div className="panel gate-panel"><h2>Operator sign in</h2><p>Only whitelisted Discord accounts can access the queue.</p><button className="primary-button" disabled={!db} onClick={login}>Continue with Discord <ArrowUpRight size={16}/></button></div> :
-        !allowed ? <div className="panel gate-panel"><h2>Access restricted</h2><p>Akun ini belum didaftarkan sebagai operator. Tambahkan auth user UUID kamu ke tabel radio_operators di Supabase.</p><button className="secondary-button" onClick={logout}><LogOut size={15}/> Sign out</button><button className="secondary-button" onClick={()=>void reload()}><RefreshCw size={15}/> Check access</button></div> :
+      <div className="staff-nav">
+        <img src="/luxmas.svg" alt="Luxmas"/>
+        <a className="tile" href="/request">Request Lagu <ArrowUpRight size={16}/></a>
+      </div>
+      <section className="admin-intro">
+        <div>Sylux Christmas Festival</div><h1>Ruang Operator</h1>
+      </section>
+      {!user ? <div className="panel gate-panel"><h2>Masuk ke studio</h2><p>Gunakan akun Discord yang terdaftar sebagai operator.</p><button className="primary-button" disabled={!db} onClick={login}>Masuk dengan Discord <ArrowUpRight size={16}/></button></div> :
+        !allowed ? <div className="panel gate-panel"><h2>Akses terbatas</h2><p>Akun ini belum didaftarkan sebagai operator. Hubungi admin Sylux untuk meminta akses.</p><button className="secondary-button" onClick={logout}><LogOut size={15}/> Keluar</button><button className="secondary-button" onClick={()=>void reload()}><RefreshCw size={15}/> Cek akses</button></div> :
         <>
           <div className="dashboard-stats">
-            <div className="panel stat-panel"><small>TOTAL REQUESTS</small><strong>{rows.length}</strong><span>Received this event</span></div>
-            <div className="panel stat-panel"><small>PENDING REVIEW</small><strong>{pending.length}</strong><span>Awaiting moderation</span></div>
-            <div className="panel stat-panel"><small>APPROVED QUEUE</small><strong>{approved.length}</strong><span>Ready for air</span></div>
-            <div className="panel stat-panel"><small>COMPLETED</small><strong>{completed}</strong><span>{rejected} rejected</span></div>
+            <div className="panel stat-panel"><small>TOTAL REQUEST</small><strong>{rows.length}</strong><span>Lagu masuk</span></div>
+            <div className="panel stat-panel"><small>MENUNGGU</small><strong>{pending.length}</strong><span>Belum dicek</span></div>
+            <div className="panel stat-panel"><small>ANTREAN</small><strong>{approved.length}</strong><span>Siap tayang</span></div>
+            <div className="panel stat-panel"><small>SELESAI</small><strong>{completed}</strong><span>{rejected} ditolak</span></div>
           </div>
           <section className="panel active-panel">
-            <div className="panel-heading"><div><div className="eyebrow">LIVE OUTPUT</div><h2>On Air</h2></div><span className={"status-tag "+(active ? "now_playing" : "pending")}>{active ? "● BROADCASTING" : "STANDBY"}</span></div>
-            {active ? <div className="active-request"><div><h3>{active.song_title}</h3><p>{active.artist} · requested by {publicSenderName(active)}</p><blockquote>“{active.message}”</blockquote></div><button className="secondary-button" onClick={()=>void moderate(active.id,"completed")} disabled={busy}><Square size={14}/> Finish</button></div> :
-              <p className="muted">No dedication is currently live. Approve at least one request, then display the next one.</p>}
-            <div className="action-row"><button className="primary-button compact" disabled={busy || approved.length===0} onClick={displayNext}><Play size={17}/> Display next approved request</button><button className="secondary-button" disabled={obsBusy} onClick={copyObsLink}><Copy size={15}/>{obsBusy ? "Menyiapkan URL…" : "Salin URL OBS"}</button><span className="muted">Previous active request is completed automatically.</span></div>
+            <div className="panel-heading"><div><div className="eyebrow">SIARAN LUXMAS</div><h2>On Air</h2></div><span className={"status-tag "+(active ? "now_playing" : "pending")}>{active ? "● ON AIR" : "STANDBY"}</span></div>
+            {active ? <div className="active-request"><div><h3>{active.song_title}</h3><p>{active.artist} · dari {publicSenderName(active)}</p><blockquote>“{active.message}”</blockquote></div><button className="secondary-button" onClick={()=>void moderate(active.id,"completed")} disabled={busy}><Square size={14}/> Selesai</button></div> :
+              <p className="muted">Belum ada pesan yang tayang.</p>}
+            <div className="action-row"><button className="primary-button compact" disabled={busy || approved.length===0} onClick={displayNext}><Play size={17}/> Tayangkan berikutnya</button><button className="secondary-button" disabled={obsBusy} onClick={copyObsLink}><Copy size={15}/>{obsBusy ? "Menyiapkan URL…" : "Salin URL OBS"}</button><span className="muted">Pesan sebelumnya otomatis selesai saat kamu ganti lagu.</span></div>
             {obsNotice && <div role="status" className="helper-note">{obsNotice}</div>}
             {obsLink && <input className="obs-url" aria-label="URL OBS privat" readOnly value={obsLink} onFocus={event => event.currentTarget.select()}/>}
           </section>
           <div className="admin-columns">
-            <section className="panel queue-panel"><div className="panel-heading"><div><div className="eyebrow">01 / MODERATION</div><h2>Incoming requests</h2></div><span className="count-label">{pending.length}</span></div>
-              {pending.length === 0 && <p className="muted">No new requests.</p>}
-              {pending.map(r => <div className="queue-entry" key={r.id}><div className="queue-meta"><span>{new Date(r.created_at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</span><span>{r.display_name}{r.is_anonymous ? " · ANONIM ON AIR" : ""}</span></div><h3>{r.song_title} <span>— {r.artist}</span></h3>{r.dedication_to && <p className="dedication-to">To: {r.dedication_to}</p>}<p className="request-message">{r.message}</p><div className="queue-actions"><button disabled={busy} className="small-button accept" onClick={()=>void moderate(r.id,"approved")}><Check size={15}/> Approve</button><button disabled={busy} className="small-button reject" onClick={()=>void moderate(r.id,"rejected")}><X size={15}/> Reject</button></div></div>)}
+            <section className="panel queue-panel"><div className="panel-heading"><div><div className="eyebrow">MODERASI</div><h2>Pesan masuk</h2></div><span className="count-label">{pending.length}</span></div>
+              {pending.length === 0 && <p className="muted">Belum ada request baru.</p>}
+              {pending.map(r => <div className="queue-entry" key={r.id}><div className="queue-meta"><span>{new Date(r.created_at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</span><span>{r.display_name}{r.is_anonymous ? " · ANONIM ON AIR" : ""}</span></div><h3>{r.song_title} <span>— {r.artist}</span></h3>{r.dedication_to && <p className="dedication-to">Untuk {r.dedication_to}</p>}<p className="request-message">{r.message}</p><div className="queue-actions"><button disabled={busy} className="small-button accept" onClick={()=>void moderate(r.id,"approved")}><Check size={15}/> Terima</button><button disabled={busy} className="small-button reject" onClick={()=>void moderate(r.id,"rejected")}><X size={15}/> Tolak</button></div></div>)}
             </section>
-            <section className="panel queue-panel"><div className="panel-heading"><div><div className="eyebrow">02 / BROADCAST LIST</div><h2>Approved queue</h2></div><span className="count-label">{approved.length}</span></div>
-              {approved.length === 0 && <p className="muted">Queue is empty.</p>}
+            <section className="panel queue-panel"><div className="panel-heading"><div><div className="eyebrow">SIAP TAYANG</div><h2>Antrean lagu</h2></div><span className="count-label">{approved.length}</span></div>
+              {approved.length === 0 && <p className="muted">Antrean masih kosong.</p>}
               {approved.map((r,i) => <div className="approved-entry" key={r.id}><span className="queue-number">{String(i+1).padStart(2,"0")}</span><div><strong>{r.song_title}</strong><span>{r.artist} · {publicSenderName(r)}</span></div><span className="status-tag approved">READY</span></div>)}
-              <div className="helper-note">FIFO mengikuti waktu pengiriman request. Host membaca pesan dan memutar lagu secara manual.</div>
+              <div className="helper-note">Urut dari yang masuk duluan. Host memutar lagu secara manual.</div>
             </section>
           </div>
         </>
       }
       {error && <div role="alert" className="notice error">{error}</div>}
-      <footer className="site-footer"><span>LUXCAST: AFTERHOURS / STAFF ONLY</span><button className="text-button" onClick={()=>void reload()}><RefreshCw size={14}/> Refresh</button></footer>
+      <footer className="site-footer">{allowed && user && <button onClick={logout}><LogOut size={15}/> Keluar</button>}<span>LUXMAS · SYLUX</span><button className="text-button" onClick={()=>void reload()}><RefreshCw size={14}/> Muat ulang</button></footer>
     </main>
   );
 }

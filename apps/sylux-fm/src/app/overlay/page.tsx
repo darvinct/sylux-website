@@ -35,7 +35,7 @@ export default function OverlayPage() {
       audio.currentTime = 0;
       void audio.play().catch(() => {
         // Regular browsers can block autoplay; OBS Browser Source allows source audio.
-        console.warn("LUXCAST: AFTERHOURS: notification audio blocked by browser autoplay policy.");
+        console.warn("Luxmas: Sylux Christmas Festival: notification audio blocked by browser autoplay policy.");
       });
     };
     const popup = createPopup(setItem, setVisible, undefined, undefined, playNotification);
@@ -86,21 +86,21 @@ export default function OverlayPage() {
       <audio ref={soundRef} src="/sounds/tuturu-notification.ogg" preload="auto" aria-hidden="true" />
       <div className={"overlay-card " + (visible ? "overlay-visible" : "")} aria-live="polite">
         <div className="overlay-sparkle overlay-sparkle-one" aria-hidden="true">✦</div>
-        <section className="overlay-window overlay-note" aria-label="LUXCAST: AFTERHOURS dedication popup">
+        <section className="overlay-window overlay-note" aria-label="Luxmas: Sylux Christmas Festival dedication popup">
           <div className="overlay-window-header overlay-pink">
-            <div className="overlay-window-title"><span className="overlay-capsule"/><span className="overlay-small-dot"/> LISTENER MESSAGE</div>
+            <div className="overlay-window-title"><span className="overlay-capsule"/><span className="overlay-small-dot"/> <img width="100" src="/luxmas.svg" alt="Luxmas"/></div>
             <div className="overlay-window-dots" aria-hidden="true"><i/><i/><i/></div>
           </div>
           <div className="overlay-content">
-            <p className="overlay-station-mark">♫ LUXCAST: AFTERHOURS <span>● ON AIR</span></p>
-            <p className="overlay-kicker">A MESSAGE FROM</p>
-            <h1>{item ? publicSenderName(item) : "LUXCAST Listener"}</h1>
-            {item?.dedication_to && <p className="overlay-to">For: <strong>{item.dedication_to}</strong></p>}
+            <p className="overlay-station-mark">♫ Luxmas: Sylux Christmas Festival <span>● ON AIR</span></p>
+            <p className="overlay-kicker">PESAN NATAL DARI</p>
+            <h1>{item ? publicSenderName(item) : "Outsider"}</h1>
+            {item?.dedication_to && <p className="overlay-to">Untuk <strong>{item.dedication_to}</strong></p>}
             <p className={"overlay-message " + sizeClass}>{item?.message}</p>
             <div className="overlay-song-inline">
               <div className="overlay-song-inline-icon"><Music2 size={29} strokeWidth={2.5}/></div>
               <div className="overlay-song-inline-text">
-                <span className="overlay-song-inline-label">DEDICATED SONG</span>
+                <span className="overlay-song-inline-label">LAGU PILIHAN</span>
                 <strong className="overlay-song-title">{item?.song_title}</strong>
                 <span className="overlay-artist">{item?.artist}</span>
               </div>
