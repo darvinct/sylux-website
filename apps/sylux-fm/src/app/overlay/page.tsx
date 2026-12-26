@@ -116,7 +116,7 @@ export default function OverlayPage() {
   const hasSong=item && !(item.song_title==="Surat Natal" && item.artist==="Tanpa lagu");
   return (
     <main className={"overlay-stage "+previewMode}>
-      <audio ref={soundRef} src="/sounds/tuturu-notification.ogg" preload="auto" aria-hidden="true" />
+      <audio ref={soundRef} src="/sounds/santa-notification.ogg" preload="auto" aria-hidden="true" />
       <div className="mail-scene">
         <div key={item?.updated_at} className={"overlay-card " + (visible ? "overlay-visible" : "")} aria-live="polite" aria-hidden={!visible}>
           <div className="postman">
